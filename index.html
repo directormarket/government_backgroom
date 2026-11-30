@@ -99,6 +99,7 @@ button{font:inherit;cursor:pointer}
 .gtop small{color:#cfc6ad;font-size:13px;margin-left:6px}
 .gtop .sp{flex:1}
 .gbtn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;font-size:14px}
+.gbtn.on{background:#fff;color:#1d1a12}
 .gbtn.pri{background:var(--y);border-color:var(--y);color:#1d1a12}
 .gbtn:focus-visible,.gt:focus-visible,.gi:focus-visible,.swc:focus-visible,.gb:focus-visible{outline:3px solid #f3c21b;outline-offset:2px}
 .gside{display:flex;flex-direction:column;min-height:0;background:#fffdf6;border-right:1px solid #e7dfc8}
@@ -144,6 +145,7 @@ button{font:inherit;cursor:pointer}
 #grng{width:120px;accent-color:#f3c21b}
 #gdeg{min-width:36px;font-size:12px;color:#cfc6ad;text-align:right}
 #gbar.win .grot,#gbar.win .sws{display:none}
+.glen{display:flex;align-items:center;gap:6px;font-size:12px;color:#cfc6ad}.glen[hidden]{display:none}#glen{width:110px;accent-color:#f3c21b}#glenv{min-width:44px;color:#fff;font-weight:700}
 #gsize{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(246,241,230,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);padding:16px;z-index:3}
 #gsize.on{display:flex}
 .gsc{width:min(520px,100%);max-height:100%;overflow:auto;background:#fffdf6;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.18);display:grid;gap:12px}
@@ -157,7 +159,7 @@ button{font:inherit;cursor:pointer}
 .gsc label b{color:#9a7a0c}
 .gsc input[type=range]{width:100%;accent-color:#1d1a12}
 #gsok{justify-self:stretch;min-height:48px;font-size:15px}
-@media(max-width:760px){#gpre{grid-template-columns:repeat(2,minmax(0,1fr))}#grng{width:90px}#garea{font-size:11px}.gtop{gap:6px;padding:0 10px}.gtop h3{font-size:15px;white-space:nowrap}.gbtn{white-space:nowrap;padding:0 11px;min-height:36px;font-size:13px}#gbar{left:8px;right:8px;width:auto;transform:translateY(20px);flex-wrap:wrap;justify-content:center;border-radius:16px;white-space:normal;padding:8px}#gbar.on{transform:none}#gbar b{display:none}}
+@media(max-width:760px){#gcut{display:none}#gpre{grid-template-columns:repeat(2,minmax(0,1fr))}#grng{width:90px}#garea{font-size:11px}.gtop{gap:6px;padding:0 10px}.gtop h3{font-size:15px;white-space:nowrap}.gbtn{white-space:nowrap;padding:0 11px;min-height:36px;font-size:13px}#gbar{left:8px;right:8px;width:auto;transform:translateY(20px);flex-wrap:wrap;justify-content:center;border-radius:16px;white-space:normal;padding:8px}#gbar.on{transform:none}#gbar b{display:none}}
 /* ── 팝업: 3. 정보 제공 ── */
 .pop{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,10,4,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;z-index:5}
 .pop.on{opacity:1;visibility:visible;transition:opacity .5s}
@@ -286,7 +288,7 @@ button{font:inherit;cursor:pointer}
 
 <section id="game" aria-label="My Dream Setup 방 꾸미기">
   <div class="gtop"><h3>My Dream Setup</h3><small>가구를 고르고, 드래그해서 옮기세요</small><span class="sp"></span>
-    <button class="gbtn" id="gresize">방 크기</button><button class="gbtn" id="gclear">전체 지우기</button><button class="gbtn" id="gclose">닫기</button><button class="gbtn pri" id="gdone">완성하기</button></div>
+    <button class="gbtn" id="gresize">방 크기</button><button class="gbtn" id="gcut">벽 낮춰 보기</button><button class="gbtn" id="gclear">전체 지우기</button><button class="gbtn" id="gclose">닫기</button><button class="gbtn pri" id="gdone">완성하기</button></div>
   <aside class="gside">
     <div id="gtabs"></div>
     <div id="glist"></div>
@@ -298,8 +300,9 @@ button{font:inherit;cursor:pointer}
     <div id="gtoast"></div>
     <div id="gbar"><b></b><div class="sws"></div>
       <div class="grot"><button class="gb" id="gl" aria-label="왼쪽으로 15도">⟲</button><input type="range" id="grng" min="0" max="359" step="1" aria-label="회전 각도"><span id="gdeg">0°</span><button class="gb" id="gr" aria-label="오른쪽으로 15도">⟳</button></div>
+      <label id="glenw" class="glen" hidden>길이 <input type="range" id="glen" step="0.5" aria-label="벽 길이"><span id="glenv"></span></label>
       <button class="gb del" id="gdel">삭제</button></div>
-    <div class="ghint">드래그: 이동 · 슬라이더/Q·E: 회전 · Delete: 삭제</div>
+    <div class="ghint">드래그: 이동 · 슬라이더/Q·E: 회전 · Delete: 삭제 · 벽은 길이도 조절돼요</div>
     <div id="gsize">
       <div class="gsc">
         <h4>먼저 방 크기를 정해주세요</h4>
@@ -472,6 +475,7 @@ const WOOD='#b98b5a',DARK='#4a3a2a',WHITE='#f4f1ea';
 const B=(x,y,z,w,d,h,c)=>({x,y,z,w,d,h,c});
 const BALL=(x,y,z,r,c)=>({ball:1,x,y,z,r,c});
 const legs=(W,D,h,c,i=0.06,s=0.1)=>[B(i,i,0,s,s,h,c),B(W-i-s,i,0,s,s,h,c),B(i,D-i-s,0,s,s,h,c),B(W-i-s,D-i-s,0,s,s,h,c)];
+const WALLS0=['#efe8dc','#e9d48a','#cfe0d6','#d9e2ee','#f1d9d2','#5c6570','#ffffff'];
 const ITEMS=[
  {id:'sofa',cat:'소파',name:'3인 소파',W:3,D:1.2,main:'#c9a46a',sw:['#c9a46a','#6d8fb3','#8a9a6b','#b86b5e','#5b5560'],
   b:m=>[B(0,0,0,3,1.2,.42,m),B(0,0,.42,3,.32,.55,m),B(0,0,.42,.28,1.2,.28,m),B(2.72,0,.42,.28,1.2,.28,m),B(.32,.36,.42,1.15,.75,.1,'#ffffff22'),B(1.53,.36,.42,1.15,.75,.1,'#ffffff22')]},
@@ -522,6 +526,10 @@ const ITEMS=[
   b:m=>[B(0,.02,0,2,.86,2.1,m),B(.98,.88,.1,.04,.01,1.9,'#9a8f7d')]},
  {id:'rug',cat:'러그',name:'러그',W:2.2,D:1.6,flat:1,main:'#d8c3a5',sw:['#d8c3a5','#b86b5e','#6d8fb3','#8a9a6b','#e8d08a'],b:m=>[B(0,0,0,2.2,1.6,.025,m)]},
  {id:'rug3',cat:'러그',name:'큰 러그',W:3.2,D:2.4,flat:1,main:'#b86b5e',sw:['#b86b5e','#d8c3a5','#6d8fb3','#8a9a6b'],b:m=>[B(0,0,0,3.2,2.4,.025,m)]},
+ {id:'pwall',cat:'벽',name:'벽',W:4.5,D:.2,len:[1.4,15],main:'#efe8dc',sw:WALLS0,b:(m,W)=>[B(0,0,0,W,.2,WH/ZS,m),B(0,0,.0,W,.2,.1,'#00000022')]},
+ {id:'dwall',cat:'벽',name:'문 있는 벽',W:4.5,D:.2,len:[2.2,15],main:'#efe8dc',sw:WALLS0,b:(m,W)=>{const o=1.3,a=(W-o)/2;return[B(0,0,0,a,.2,WH/ZS,m),B(a+o,0,0,a,.2,WH/ZS,m),B(a,0,2.9/ZS,o,.2,(WH-2.9)/ZS,m),B(a-.04,.0,0,.05,.2,2.9/ZS,'#f2eee6'),B(a+o-.01,0,0,.05,.2,2.9/ZS,'#f2eee6')]}},
+ {id:'lwall',cat:'벽',name:'낮은 가벽',W:3,D:.2,len:[1,15],main:'#efe8dc',sw:WALLS0,b:(m,W)=>[B(0,0,0,W,.2,1.3/ZS,m),B(-.02,-.02,1.3/ZS,W+.04,.24,.06,'#c9a46a')]},
+ {id:'pillar',cat:'벽',name:'기둥',W:.6,D:.6,main:'#efe8dc',sw:WALLS0,b:m=>[B(0,0,0,.6,.6,WH/ZS,m)]},
  {id:'win',cat:'창문',name:'창문',wall:1,ww:1.7,z0:1.25,z1:2.9},
  {id:'bigwin',cat:'창문',name:'큰 창문',wall:1,ww:3.2,z0:1.1,z1:2.95},
  {id:'fullwin',cat:'창문',name:'통창',wall:1,ww:2.8,z0:.12,z1:3.15},
@@ -534,8 +542,9 @@ let wall=WALLS[0],floor=FLOORS[0],items=[],wins=[],sel=null,uid=1,sized=false;
 
 /* ── 기하 ── */
 const rot=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
-function corners(it){const d=DEF(it.id),hw=d.W/2,hd=d.D/2;return[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([x,y])=>{const[a,b]=rot(x,y,it.a);return[it.x+a,it.y+b]})}
-function ext(it){const d=DEF(it.id),c=Math.abs(Math.cos(it.a)),s=Math.abs(Math.sin(it.a));return[c*d.W/2+s*d.D/2,s*d.W/2+c*d.D/2]}
+const dims=it=>{const d=DEF(it.id);return[it.len??d.W,d.D]};
+function corners(it){const[DW,DD]=dims(it),hw=DW/2,hd=DD/2;return[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([x,y])=>{const[a,b]=rot(x,y,it.a);return[it.x+a,it.y+b]})}
+function ext(it){const[DW,DD]=dims(it),c=Math.abs(Math.cos(it.a)),s=Math.abs(Math.sin(it.a));return[c*DW/2+s*DD/2,s*DW/2+c*DD/2]}
 function clampIn(it){const[ex,ey]=ext(it);it.x=Math.min(RW-ex,Math.max(ex,it.x));it.y=Math.min(RD-ey,Math.max(ey,it.y));if(ex*2>RW)it.x=RW/2;if(ey*2>RD)it.y=RD/2}
 function sat(A,B){for(const P of[A,B])for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4],nx=q[1]-p[1],ny=p[0]-q[0];
   let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const v of A){const t=v[0]*nx+v[1]*ny;a0=Math.min(a0,t);a1=Math.max(a1,t)}for(const v of B){const t=v[0]*nx+v[1]*ny;b0=Math.min(b0,t);b1=Math.max(b1,t)}
@@ -564,9 +573,12 @@ function topo(arr){const n=arr.length,out=[],used=new Array(n).fill(false);
   for(let r=0;r<n;r++){let pick=-1;for(let i=0;i<n;i++){if(used[i])continue;let ok=true;for(let j=0;j<n;j++){if(i===j||used[j])continue;if(behind(arr[j],arr[i])===1){ok=false;break}}if(ok){pick=i;break}}
     if(pick<0){pick=used.indexOf(false)}used[pick]=true;out.push(arr[pick])}return out}
 /* 가구 그리기: 각 박스를 아이템 중심 기준으로 회전 */
-function worldBoxes(it){const d=DEF(it.id);return d.b(it.color).map(b=>{
-  if(b.ball){const[a,c]=rot(b.x-d.W/2,b.y-d.D/2,it.a);return{...b,wx:it.x+a,wy:it.y+c,z:b.z*ZS,key:it.x+a+it.y+c+b.z*ZS*.5}}
-  const cs=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]].map(([x,y])=>{const[a,c]=rot(x-d.W/2,y-d.D/2,it.a);return[it.x+a,it.y+c]});
+let cut=false,exporting=false;const CUTH=.7;
+function worldBoxes(it){const d=DEF(it.id),[DW,DD]=dims(it);let bl=d.b(it.color,DW);
+  if(cut&&!exporting&&d.cat==='벽')bl=bl.filter(b=>b.z*ZS<CUTH).map(b=>({...b,h:Math.min(b.h,CUTH/ZS-b.z)}));
+  return bl.map(b=>{
+  if(b.ball){const[a,c]=rot(b.x-DW/2,b.y-DD/2,it.a);return{...b,wx:it.x+a,wy:it.y+c,z:b.z*ZS,key:it.x+a+it.y+c+b.z*ZS*.5}}
+  const cs=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]].map(([x,y])=>{const[a,c]=rot(x-DW/2,y-DD/2,it.a);return[it.x+a,it.y+c]});
   const cx=cs.reduce((s,p)=>s+p[0],0)/4,cy=cs.reduce((s,p)=>s+p[1],0)/4;return{...b,cs,z:b.z*ZS,h:b.h*ZS,key:cx+cy+b.z*ZS*.5}})}
 function drawBox(c,b,tint){
   if(b.ball){if(!b.r)return;const[sx,sy]=P(b.wx,b.wy,b.z),r=b.r*tw*.62;const g=c.createRadialGradient(sx-r*.35,sy-r*.4,r*.1,sx,sy,r);
@@ -630,7 +642,7 @@ function addItem(id){const d=DEF(id);
     cands.sort((a,b)=>a[2]-b[2]);const ok=cands.find(([s,p])=>{w.side=s;w.pos=p;return !winOverlap(w)});
     if(!ok){gtoast('창문을 놓을 벽이 부족해요. 방을 넓히거나 다른 창문을 옮겨보세요');return}
     wins.push(w);sel=w;render();return}
-  const it={uid:uid++,id,x:RW/2,y:RD/2,a:0,color:d.main};
+  const it={uid:uid++,id,x:RW/2,y:RD/2,a:0,color:d.cat==='벽'?wall:d.main};if(d.len)it.len=Math.min(d.W,Math.max(RW,RD)-.2);
   const spots=[];for(let y=.5;y<RD;y+=.5)for(let x=.5;x<RW;x+=.5)spots.push([x,y]);
   spots.sort((p,q)=>Math.hypot(p[0]-RW/2,p[1]-RD/2)-Math.hypot(q[0]-RW/2,q[1]-RD/2));
   const ok=spots.find(([x,y])=>{it.x=x;it.y=y;clampIn(it);return !collides(it)});
@@ -666,10 +678,15 @@ function syncBar(){if(!sel){bar.classList.remove('on');return}const d=DEF(sel.id
   const isWin=!!d.wall;bar.classList.toggle('win',isWin);
   bar.querySelector('.sws').innerHTML=isWin?'':d.sw.map(c=>`<button class="swc${c===sel.color?' on':''}" data-c="${c}" style="background:${c}" aria-label="색상 ${c}"></button>`).join('');
   if(!isWin){rng.value=curDeg();document.getElementById('gdeg').textContent=curDeg()+'°'}
+  const lb=document.getElementById('glenw');if(d.len){lb.hidden=false;gl.min=d.len[0];gl.max=d.len[1];gl.value=sel.len;document.getElementById('glenv').textContent=fm(sel.len*M)+'m'}else lb.hidden=true;
+  const sws=bar.querySelector('.sws');if(d.cat==='벽')sws.innerHTML=d.sw.map(c=>`<button class="swc${c===sel.color?' on':''}" data-c="${c}" style="background:${c}" aria-label="벽 색상 ${c}"></button>`).join('');
   bar.classList.add('on')}
 bar.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!sel)return;
   if(t.dataset.c){sel.color=t.dataset.c;render()}else if(t.id==='gl')setAngle(curDeg()-15);else if(t.id==='gr')setAngle(curDeg()+15);else if(t.id==='gdel')delSel()});
 rng.addEventListener('input',()=>setAngle(+rng.value));
+const gl=document.getElementById('glen');
+gl.addEventListener('input',()=>{if(!sel||sel.len===undefined)return;const prev=sel.len,px=sel.x,py=sel.y;sel.len=+gl.value;clampIn(sel);
+  if(collides(sel)){sel.len=prev;sel.x=px;sel.y=py;gtoast('다른 가구와 부딪혀서 더 늘릴 수 없어요')}render()});
 
 /* ── 사이드바 ── */
 const tabs=document.getElementById('gtabs'),list=document.getElementById('glist');let cat=CATS[0];
@@ -677,7 +694,7 @@ function thumb(d){const c=document.createElement('canvas'),S=150;c.width=S*2;c.h
   const sv=[tw,th,hz,ox,oy];
   if(d.wall){tw=S/(d.ww+1.4);th=tw/2;hz=tw*.61;ox=S/2-d.ww*tw/4;oy=S/2+ (d.z0+d.z1)/2*hz-d.ww*th/4;const svw=wall;
     poly(x,[P(-.3,0,0),P(d.ww+.3,0,0),P(d.ww+.3,0,WH*.98),P(-.3,0,WH*.98)],'#efe8dc');drawWin(x,{id:d.id,side:'R',pos:d.ww/2},true)}
-  else{const span=Math.max(d.W,d.D);tw=S*.85/(span+.9);th=tw/2;hz=tw*.61;const it={id:d.id,x:0,y:0,a:0,color:d.main};const h=Math.max(...worldBoxes(it).map(b=>b.ball?b.z+b.r:b.z+b.h));
+  else{const span=Math.max(d.len?Math.min(d.W,3):d.W,d.D,d.cat==='벽'?2.2:0);tw=S*.85/(span+.9);th=tw/2;hz=tw*.61;const it={id:d.id,x:0,y:0,a:0,color:d.main,len:d.len?Math.min(d.W,3):undefined};const h=Math.max(...worldBoxes(it).map(b=>b.ball?b.z+b.r:b.z+b.h));
     ox=S/2;oy=S/2+h*hz/2;poly(x,corners(it).map(([a,b])=>P(a,b,0)),'rgba(0,0,0,.06)');drawItem(x,it)}
   [tw,th,hz,ox,oy]=sv;return c.toDataURL()}
 const TH={};
@@ -702,6 +719,7 @@ document.getElementById('gpre').addEventListener('click',e=>{const b=e.target.cl
 sw.addEventListener('input',()=>applySize(+sw.value,RD*M));sd.addEventListener('input',()=>applySize(RW*M,+sd.value));
 document.getElementById('gsok').addEventListener('click',()=>{sized=true;sizeBox.classList.remove('on')});
 document.getElementById('gresize').addEventListener('click',()=>sizeBox.classList.add('on'));
+const cutBtn=document.getElementById('gcut');cutBtn.addEventListener('click',()=>{cut=!cut;cutBtn.classList.toggle('on',cut);cutBtn.textContent=cut?'벽 세워 보기':'벽 낮춰 보기';render()});
 
 /* ── 열기 / 완성 / 닫기 ── */
 const gt=document.getElementById('gtoast');let gtt;
@@ -711,7 +729,7 @@ function closeGame(){G.classList.remove('on');sel=null;drag=null}
 function finish(){if(!items.length){gtoast('가구를 하나 이상 놓아주세요');return}
   const W=1600,H=1000,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const sv=[tw,th,hz,ox,oy];
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6b7681');g.addColorStop(1,'#48515a');x.fillStyle=g;x.fillRect(0,0,W,H);
-  layout(W,H,.84);const s=sel;sel=null;drawRoom(x,W,H,true);sel=s;
+  layout(W,H,.84);const s=sel;sel=null;exporting=true;drawRoom(x,W,H,true);exporting=false;sel=s;
   x.fillStyle='rgba(255,255,255,.85)';x.font='700 28px "Noto Sans KR",sans-serif';x.textAlign='left';const m2=RW*M*RD*M;x.fillText(`${fm(RW*M)}m × ${fm(RD*M)}m · 약 ${(m2/3.3058).toFixed(1)}평`,40,60);
   [tw,th,hz,ox,oy]=sv;const url=c.toDataURL('image/png');
   document.querySelectorAll('.shot .game,.shot .blur').forEach(i=>i.src=url);
