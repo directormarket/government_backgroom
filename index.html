@@ -303,7 +303,7 @@ button{font:inherit;cursor:pointer}
     <div id="gsize">
       <div class="gsc">
         <h4>먼저 방 크기를 정해주세요</h4>
-        <p>살고 싶은 방의 크기를 고르거나, 가로·세로를 직접 조절하세요. 나중에도 바꿀 수 있어요.</p>
+        <p>살고 싶은 집의 평수를 고르거나, 가로·세로를 직접 조절하세요. 나중에도 바꿀 수 있어요.</p>
         <div id="gpre"></div>
         <label>가로 <b id="gswv"></b><input type="range" id="gsw" min="2.8" max="10.5" step="0.35"></label>
         <label>세로 <b id="gsdv"></b><input type="range" id="gsd" min="2.8" max="10.5" step="0.35"></label>
@@ -466,7 +466,8 @@ const G=document.getElementById('game'),cv=document.getElementById('gcv'),ctx=cv
 const M=0.7;            // 1칸 = 0.7m
 const ZS=1.4;           // 가구 높이 보정
 const WH=3.43;          // 천장 높이 2.4m
-let RW=6,RD=7;          // 방 크기(칸)
+let RW=7.5,RD=9;
+const fm=v=>String(Math.round(v*100)/100);          // 방 크기(칸)
 const WOOD='#b98b5a',DARK='#4a3a2a',WHITE='#f4f1ea';
 const B=(x,y,z,w,d,h,c)=>({x,y,z,w,d,h,c});
 const BALL=(x,y,z,r,c)=>({ball:1,x,y,z,r,c});
@@ -607,7 +608,7 @@ function drawRoom(c,W,H,forExport){
   c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(...P(0,RD,WH));c.lineTo(...P(0,0,WH));c.lineTo(...P(RW,0,WH));c.stroke();
   // 치수
   if(!forExport){c.fillStyle='rgba(29,26,18,.75)';c.font='700 13px "Noto Sans KR",sans-serif';c.textAlign='center';
-    const a=P(RW/2,RD,0),b=P(RW,RD/2,0);c.fillText((RW*M).toFixed(1)+'m',a[0]-tw*.35,a[1]+th*.9);c.fillText((RD*M).toFixed(1)+'m',b[0]+tw*.35,b[1]+th*.9)}
+    const a=P(RW/2,RD,0),b=P(RW,RD/2,0);c.fillText(fm(RW*M)+'m',a[0]-tw*.35,a[1]+th*.9);c.fillText(fm(RD*M)+'m',b[0]+tw*.35,b[1]+th*.9)}
   if(sel&&sel.a!==undefined&&!forExport)poly(c,corners(sel).map(([x,y])=>P(x,y,0)),sel.bad?'rgba(220,60,60,.35)':'rgba(255,214,60,.35)',sel.bad?'#d33':'#f3c21b');
   const flats=items.filter(i=>DEF(i.id).flat),solids=items.filter(i=>!DEF(i.id).flat).map(i=>({it:i,fp:corners(i),z:0,k:i.x+i.y}));
   const order=[...flats,...topo(solids).map(o=>o.it)];
@@ -619,7 +620,7 @@ function drawRoom(c,W,H,forExport){
 let CW=0,CH=0;
 function fit(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);CW=r.width;CH=r.height;cv.width=CW*dpr;cv.height=CH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);render()}
 function render(){layout(CW,CH);drawRoom(ctx,CW,CH,false);syncBar();
-  const m2=RW*M*RD*M;document.getElementById('garea').textContent=`${(RW*M).toFixed(1)}m × ${(RD*M).toFixed(1)}m · ${m2.toFixed(1)}㎡ (약 ${(m2/3.3058).toFixed(1)}평)`}
+  const m2=RW*M*RD*M;document.getElementById('garea').textContent=`${fm(RW*M)}m × ${fm(RD*M)}m · ${m2.toFixed(1)}㎡ (약 ${(m2/3.3058).toFixed(1)}평)`}
 new ResizeObserver(()=>{if(G.classList.contains('on'))fit()}).observe(cv);
 
 /* ── 추가 ── */
@@ -691,10 +692,10 @@ function markTheme(){document.querySelectorAll('#gwall .swc').forEach(b=>b.class
 
 /* ── 방 크기 ── */
 const sizeBox=document.getElementById('gsize'),sw=document.getElementById('gsw'),sd=document.getElementById('gsd');
-const PRESETS=[['원룸 S',3.5,4.2],['원룸 M',4.2,4.9],['투룸 거실',4.9,6.3],['넓은 방',6.3,7.7]];
-document.getElementById('gpre').innerHTML=PRESETS.map(([n,w,d])=>`<button class="gp" data-w="${w}" data-d="${d}"><b>${n}</b><span>${w}m × ${d}m</span><span>약 ${(w*d/3.3058).toFixed(1)}평</span></button>`).join('');
+const PRESETS=[['10평',5.25,6.3],['15평',5.95,8.4],['20평',7.35,9.1],['30평',9.45,10.5]];
+document.getElementById('gpre').innerHTML=PRESETS.map(([n,w,d])=>`<button class="gp" data-w="${w}" data-d="${d}"><b>${n}</b><span>${w}m × ${d}m</span><span>${(w*d).toFixed(1)}㎡</span></button>`).join('');
 function applySize(wm,dm){RW=Math.round(wm/M*2)/2;RD=Math.round(dm/M*2)/2;sw.value=(RW*M).toFixed(2);sd.value=(RD*M).toFixed(2);
-  document.getElementById('gswv').textContent=(RW*M).toFixed(1)+'m';document.getElementById('gsdv').textContent=(RD*M).toFixed(1)+'m';
+  document.getElementById('gswv').textContent=fm(RW*M)+'m';document.getElementById('gsdv').textContent=fm(RD*M)+'m';
   items.forEach(clampIn);wins.forEach(w=>{const d=DEF(w.id),L=w.side==='R'?RW:RD;w.pos=Math.min(L-d.ww/2-.1,Math.max(d.ww/2+.1,w.pos))});wins=wins.filter(w=>DEF(w.id).ww+.2<=(w.side==='R'?RW:RD));
   document.querySelectorAll('.gp').forEach(b=>b.classList.toggle('on',Math.abs(b.dataset.w-RW*M)<.2&&Math.abs(b.dataset.d-RD*M)<.2));render()}
 document.getElementById('gpre').addEventListener('click',e=>{const b=e.target.closest('.gp');if(b)applySize(+b.dataset.w,+b.dataset.d)});
@@ -711,7 +712,7 @@ function finish(){if(!items.length){gtoast('가구를 하나 이상 놓아주세
   const W=1600,H=1000,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const sv=[tw,th,hz,ox,oy];
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6b7681');g.addColorStop(1,'#48515a');x.fillStyle=g;x.fillRect(0,0,W,H);
   layout(W,H,.84);const s=sel;sel=null;drawRoom(x,W,H,true);sel=s;
-  x.fillStyle='rgba(255,255,255,.85)';x.font='700 28px "Noto Sans KR",sans-serif';x.textAlign='left';const m2=RW*M*RD*M;x.fillText(`${(RW*M).toFixed(1)}m × ${(RD*M).toFixed(1)}m · 약 ${(m2/3.3058).toFixed(1)}평`,40,60);
+  x.fillStyle='rgba(255,255,255,.85)';x.font='700 28px "Noto Sans KR",sans-serif';x.textAlign='left';const m2=RW*M*RD*M;x.fillText(`${fm(RW*M)}m × ${fm(RD*M)}m · 약 ${(m2/3.3058).toFixed(1)}평`,40,60);
   [tw,th,hz,ox,oy]=sv;const url=c.toDataURL('image/png');
   document.querySelectorAll('.shot .game,.shot .blur').forEach(i=>i.src=url);
   const tag=document.querySelector('.gtag');if(tag)tag.textContent='내가 꾸민 방';
